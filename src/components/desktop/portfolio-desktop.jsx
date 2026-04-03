@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -22,17 +28,17 @@ import MacOSDock from "@/components/ui/mac-os-dock";
 import { cn } from "@/lib/utils";
 
 import finderIcon from "../../assets/apple-icons/finder.png";
-import folderIcon from "../../assets/apple-icons/folder.png";
-import folderOpenIcon from "../../assets/apple-icons/folder-open.png";
+import folderIcon from "../../assets/apple-icons/folder-cherry.svg";
+import folderOpenIcon from "../../assets/apple-icons/folder-cherry-open.svg";
 import gameCenterIcon from "../../assets/apple-icons/game-center.png";
 import mailIcon from "../../assets/apple-icons/mail.png";
 import photosIcon from "../../assets/apple-icons/photos.png";
-import picturesFolderIcon from "../../assets/apple-icons/pictures-folder.png";
 import previewIcon from "../../assets/apple-icons/preview.png";
 import terminalIcon from "../../assets/apple-icons/terminal.png";
 import textFileIcon from "../../assets/apple-icons/text.png";
 import trashFullIcon from "../../assets/apple-icons/trash-full.png";
 import altPortraitImage from "../../../assets/6D944532-DE73-4D81-8324-64EE3DB41EC2.JPG";
+import chatGptWallpaper from "../../../assets/ChatGPT Image Apr 2, 2026, 11_52_31 PM.png";
 import portraitImage from "../../../assets/F4B8D91D-7D79-473A-B173-A8EE6F05A83D.JPG";
 import secondaryPortraitImage from "../../../assets/BB36BF6A-2C1A-4690-AAE3-50EA1292CB88.JPG";
 import profilePdf from "../../../assets/Profile.pdf";
@@ -123,7 +129,9 @@ const terminalFileContents = {
     "linkedin: linkedin.com/in/nivedita-gulia",
   ],
   "terminal-guide.txt": [
-    "Try: help, ls, about, projects, open cv, cat bio.txt, photos, trash, easter_eggs",
+    "Try: hello, who are you, impress me, open projects, open cv",
+    "Built-ins still work: help, ls, cat bio.txt, photos, trash, easter_eggs",
+    "If you flirt with the terminal, expect a polished rejection.",
   ],
 };
 
@@ -552,6 +560,260 @@ const terminalAliasMap = {
   "cv.pdf": "cv",
 };
 
+const terminalPromptLabel = "nivedita@portfolio:~$";
+const terminalGreetingCommands = ["hi", "hello", "hey", "sup", "yo"];
+const terminalHelpCommands = ["help", "commands", "what can i do", "menu"];
+const terminalIdentityCommands = [
+  "who are you",
+  "what are you",
+  "introduce yourself",
+];
+const terminalExitCommands = ["exit", "quit", "close", "bye"];
+const terminalSudoCommands = ["sudo", "sudo rm -rf /", "hack", "root", "admin"];
+const terminalDogCommands = ["dog", "puppy", "pet", "poodle"];
+const terminalImpressCommands = ["impress me", "wow me", "show me something cool"];
+const terminalFlirtPhrases = [
+  "i love you",
+  "love you",
+  "do you love me",
+  "marry me",
+  "date me",
+  "be my girlfriend",
+  "go out with me",
+  "you're cute",
+  "you're hot",
+  "kiss me",
+  "i want you",
+  "are you single",
+  "can i take you out",
+  "will you be mine",
+  "you're beautiful",
+];
+
+const terminalGreetingResponses = [
+  "hi :)",
+  "hey, welcome in",
+  "hello hello",
+  "you found the terminal",
+  "hey. type carefully.",
+];
+
+const terminalHelpResponses = [
+  "try being curious.",
+  "explore a little.",
+  "you're in CS. investigate.",
+  "start with hello, help, who are you, or impress me.",
+  "not everything is listed. that's the point.",
+];
+
+const terminalIdentityResponses = [
+  "I'm the quietest part of the portfolio.",
+  "an interactive corner of Nivedita's world.",
+  "part terminal, part personality test.",
+  "I'm here to see if you explore or just scroll.",
+];
+
+const terminalExitResponses = [
+  "you can leave, but the site stays iconic.",
+  "session ended. taste remains.",
+  "leaving already?",
+  "bye. be interesting.",
+];
+
+const terminalSudoResponses = [
+  "nice try. no root access here.",
+  "permission denied.",
+  "absolutely not.",
+  "this is a portfolio, not a vulnerability.",
+  "access level: not yours.",
+];
+
+const terminalDogResponses = [
+  "she runs this site. i just work here.",
+  "management is fluffy.",
+  "the dog has final approval.",
+  "yes, she knows she's the star.",
+];
+
+const terminalImpressResponses = [
+  "scroll.",
+  "keep exploring.",
+  "the best part is never the first screen.",
+  "impress yourself first.",
+  "open the work section.",
+];
+
+const terminalVResponses = [
+  "always.",
+  "obviously.",
+  "only.",
+  "without question.",
+];
+
+const terminalVQuestionResponses = [
+  "someone you don't need to compete with.",
+  "classified information.",
+  "top secret.",
+  "need-to-know basis.",
+  "the blueprint.",
+  "not public data.",
+  "you wouldn't get it.",
+  "the only exception.",
+];
+
+const terminalFallbackResponses = [
+  "unknown command. try curiosity.",
+  "no match found. maybe try again, prettier.",
+  "that command does not exist in this universe.",
+  "unrecognized. but points for effort.",
+  "try help, or type something more interesting.",
+];
+
+const terminalLoveModeResponses = [
+  "love mode enabled. tastefully, obviously.",
+  "love mode on. keep it elegant.",
+  "soft launch complete. hearts permitted.",
+  "love mode, but make it curated.",
+];
+
+const terminalLoveModeActiveResponses = [
+  "love mode is already on. don't overstyle it.",
+  "still in love mode. breathe.",
+  "already active. subtlety matters.",
+];
+
+const terminalLoveModeOffResponses = [
+  "love mode off. composure restored.",
+  "back to standard operating elegance.",
+];
+
+const terminalFlirtResponsesByTier = {
+  1: [
+    "hmm... bold of you. too bad i only love V.",
+    "aww... that's sweet. too bad i only love V.",
+    "i'm flattered, but my heart belongs to V.",
+    "cute. unfortunately, V got here first.",
+  ],
+  2: [
+    "you're smooth... but not smoother than V.",
+    "still not V though.",
+    "nice try. V already won.",
+    "i appreciate the confidence. still, only V.",
+  ],
+  3: [
+    "okay this is getting embarrassing. V still clears.",
+    "romantic detected. wrong target.",
+    "this terminal is taken. very taken.",
+    "application rejected. V supremacy.",
+  ],
+  4: [
+    "i'm going to pretend this didn't happen.",
+    "sorry, this heart is V-locked.",
+    "we're past flirting and into denial.",
+    "shutting this down gently. only V.",
+  ],
+};
+
+const normalizeTerminalInput = (value) =>
+  value
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
+const sanitizeTerminalInput = (value) =>
+  normalizeTerminalInput(value).replace(/[!?.,]/g, "");
+
+const matchesPhraseGroup = (input, phrases) =>
+  phrases.some((phrase) => input === phrase || input.includes(phrase));
+
+const matchesExactCommand = (input, commands) =>
+  commands.some((command) => input === command);
+
+const pickRandom = (items) => items[Math.floor(Math.random() * items.length)];
+
+const getFinderNodeKindLabel = (node) => {
+  switch (node.kind) {
+    case "folder":
+      return "Folder";
+    case "project":
+      return "Project";
+    case "photos":
+      return "Photos Library";
+    case "mailbox":
+      return "Mailbox";
+    case "pdf":
+      return "PDF";
+    case "app":
+      return "Application";
+    default:
+      if (node.fileType === "markdown") return "Markdown";
+      if (node.fileType === "note") return "Note";
+      if (node.fileType === "card") return "Card";
+      return "Text Document";
+  }
+};
+
+const getFinderNodeMeta = (node) => {
+  if ((node.tags ?? []).length) {
+    return node.tags.join(" • ");
+  }
+
+  if (node.kind === "folder") {
+    return `${getFinderChildren(node.id).length} items`;
+  }
+
+  return node.description;
+};
+
+const isFlirtInput = (input) => {
+  if (matchesPhraseGroup(input, terminalFlirtPhrases)) {
+    return true;
+  }
+
+  return [
+    /love\s+(?:you|me)\b/,
+    /\bmarry\s+me\b/,
+    /\bdate\s+me\b/,
+    /\bbe\s+my\s+girlfriend\b/,
+    /\bgo\s+out\s+with\s+me\b/,
+    /\byou(?:'re)?\s+(?:cute|hot|beautiful)\b/,
+    /\bkiss\s+me\b/,
+    /\bi\s+want\s+you\b/,
+    /\bare\s+you\s+single\b/,
+    /\btake\s+me?\s*out\b/,
+    /\bwill\s+you\s+be\s+mine\b/,
+  ].some((pattern) => pattern.test(input));
+};
+
+const isVQuestionInput = (input) =>
+  /\b(?:who|what)\b.*\bv\b/.test(input) ||
+  input.includes("tell me about v");
+
+const isGreetingInput = (input) =>
+  terminalGreetingCommands.some(
+    (command) => input === command || input.startsWith(`${command} `),
+  );
+
+const isHelpInput = (input) => matchesPhraseGroup(input, terminalHelpCommands);
+
+const isIdentityInput = (input) =>
+  matchesPhraseGroup(input, terminalIdentityCommands);
+
+const isExitInput = (input) => matchesExactCommand(input, terminalExitCommands);
+
+const isSudoInput = (input) =>
+  matchesPhraseGroup(input, terminalSudoCommands) || input.startsWith("sudo ");
+
+const isDogInput = (input) =>
+  terminalDogCommands.some((command) =>
+    new RegExp(`(^|\\s)${command}(\\s|$)`).test(input),
+  );
+
+const isImpressInput = (input) =>
+  matchesPhraseGroup(input, terminalImpressCommands);
+
 const resizeHandles = [
   { direction: "top", className: "left-5 right-5 top-0 h-2 cursor-ns-resize" },
   { direction: "right", className: "right-0 top-5 bottom-5 w-2 cursor-ew-resize" },
@@ -793,8 +1055,9 @@ const findFinderPath = (targetId, currentId = "root", trail = ["root"]) => {
 };
 
 function DesktopItemArtwork({ kind, selected = false, compact = false }) {
+  const isFolderLike = kind === "folder" || kind === "project";
   const iconSrc =
-    kind === "folder"
+    isFolderLike
       ? selected
         ? folderOpenIcon
         : folderIcon
@@ -806,9 +1069,7 @@ function DesktopItemArtwork({ kind, selected = false, compact = false }) {
             ? photosIcon
             : kind === "app"
               ? gameCenterIcon
-              : kind === "project"
-                ? picturesFolderIcon
-                : textFileIcon;
+              : textFileIcon;
 
   return (
     <div
@@ -824,8 +1085,8 @@ function DesktopItemArtwork({ kind, selected = false, compact = false }) {
         className={cn(
           "select-none object-contain drop-shadow-[0_16px_28px_rgba(58,42,48,0.16)]",
           compact ? "h-12 w-12" : "h-[4.8rem] w-[4.8rem]",
-          kind === "folder" && !compact && "h-[4.9rem] w-[5.4rem]",
-          kind === "folder" && compact && "h-[3.2rem] w-[3.7rem]",
+          isFolderLike && !compact && "h-[4.9rem] w-[5.4rem]",
+          isFolderLike && compact && "h-[3.2rem] w-[3.7rem]",
         )}
       />
     </div>
@@ -861,12 +1122,62 @@ function FinderTile({ node, selected, onSelect, onOpen }) {
   );
 }
 
+function FinderListRow({ node, selected, onSelect, onOpen }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onSelect}
+      onDoubleClick={onOpen}
+      whileTap={{ scale: 0.995 }}
+      className={cn(
+        "grid w-full grid-cols-[minmax(0,1.35fr)_9rem_minmax(0,1fr)_5.5rem] items-center gap-4 border-b border-[#dfe2e8]/85 px-4 py-3 text-left transition-colors",
+        selected
+          ? "bg-[#dbe9ff] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
+          : "bg-transparent hover:bg-white/68",
+      )}
+    >
+      <div className="min-w-0 flex items-center gap-3">
+        <DesktopItemArtwork
+          kind={node.kind === "folder" ? "folder" : node.kind}
+          selected={selected}
+          compact
+        />
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-semibold tracking-[-0.01em] text-[#202327]">
+            {node.label}
+          </p>
+          <p className="truncate text-[12px] text-[#6e747c]">{node.description}</p>
+        </div>
+      </div>
+
+      <p className="text-[12px] font-medium text-[#59616a]">
+        {getFinderNodeKindLabel(node)}
+      </p>
+
+      <p className="truncate text-[12px] text-[#717781]">{getFinderNodeMeta(node)}</p>
+
+      <div className="justify-self-end">
+        <span
+          className={cn(
+            "inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em]",
+            selected
+              ? "bg-white/74 text-[#2a5fb8]"
+              : "bg-[#eef1f6] text-[#737b85]",
+          )}
+        >
+          {node.kind === "folder" ? "Browse" : node.windowId ? "Open" : "View"}
+        </span>
+      </div>
+    </motion.button>
+  );
+}
+
 function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
   if (!previewNode && currentNode.id === "root") {
     return (
-      <aside className="border-l border-[#171717]/7 bg-[#f9f7f6] p-3.5">
-        <div className="rounded-[1.65rem] border border-[#eadfdd] bg-[linear-gradient(180deg,#fffefd_0%,#faf6f4_100%)] p-4 shadow-[0_20px_38px_rgba(74,52,61,0.05)]">
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,#f8f1eb_0%,#ebdfd8_100%)]">
+      <aside className="border-l border-[#d9dde5] bg-[#f4f5f7] p-3.5">
+        <div className="rounded-[1.35rem] border border-white/88 bg-[linear-gradient(180deg,#ffffff_0%,#f5f6f8_100%)] p-4 shadow-[0_18px_42px_rgba(31,37,45,0.06)]">
+          <div className="relative overflow-hidden rounded-[1.25rem] bg-[linear-gradient(180deg,#f4ebe7_0%,#e8dde4_100%)]">
             <img
               src={portraitImage}
               alt="Portrait of Nivedita Gulia"
@@ -875,16 +1186,16 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.12),transparent_35%,rgba(20,18,19,0.12)_100%)]" />
           </div>
 
-          <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#9b8e87]">
+          <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#7d8490]">
             Quick Preview
           </p>
           <h2 className="font-editorial mt-2 text-[1.95rem] leading-[0.92] tracking-[-0.05em] text-[#171717]">
             Nivedita Gulia
           </h2>
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#8b7f79]">
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#7f8790]">
             Incoming computer science student
           </p>
-          <p className="mt-3 text-[14px] leading-6 text-[#574d49]">
+          <p className="mt-3 text-[14px] leading-6 text-[#525862]">
             Code, design, and strategy with a calm systems mindset.
           </p>
 
@@ -892,7 +1203,7 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
             {["python", "cybersecurity", "ux taste"].map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-[#171717]/8 bg-[#faf8f7] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#6f625d]"
+                className="rounded-full border border-[#d6dce8] bg-[#f7f9fc] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#5e6772]"
               >
                 {tag}
               </span>
@@ -910,7 +1221,7 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
                 key={action.id}
                 type="button"
                 onClick={() => onOpenWindow(action.id)}
-                className="flex items-center justify-between rounded-[0.95rem] border border-[#eadfdd] bg-white px-3 py-2.5 text-[12px] font-semibold text-[#171717] transition-colors hover:bg-[#fff8fb]"
+                className="flex items-center justify-between rounded-[0.95rem] border border-[#d8dde6] bg-white px-3 py-2.5 text-[12px] font-semibold text-[#171717] transition-colors hover:bg-[#f7faff]"
               >
                 {action.label}
                 <ArrowUpRight className="h-4 w-4" />
@@ -941,11 +1252,11 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
                 : null;
 
   return (
-    <aside className="border-l border-[#171717]/7 bg-[#f9f7f6] p-3.5">
-      <div className="rounded-[1.65rem] border border-[#eadfdd] bg-[linear-gradient(180deg,#fffefd_0%,#faf6f4_100%)] p-4 shadow-[0_20px_38px_rgba(74,52,61,0.05)]">
+    <aside className="border-l border-[#d9dde5] bg-[#f4f5f7] p-3.5">
+      <div className="rounded-[1.35rem] border border-white/88 bg-[linear-gradient(180deg,#ffffff_0%,#f5f6f8_100%)] p-4 shadow-[0_18px_42px_rgba(31,37,45,0.06)]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#9b8e87]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#7d8490]">
               {node.kind === "folder" ? "Folder Preview" : "Item Preview"}
             </p>
             <h3 className="mt-2 text-[1.15rem] font-semibold tracking-[-0.03em] text-[#171717]">
@@ -956,7 +1267,7 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
         </div>
 
         {previewImage ? (
-          <div className="mt-4 overflow-hidden rounded-[1.35rem] border border-[#eadfdd]">
+          <div className="mt-4 overflow-hidden rounded-[1.15rem] border border-[#d7dbe3]">
             <img
               src={previewImage}
               alt={node.label}
@@ -965,7 +1276,7 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
           </div>
         ) : null}
 
-        <p className="mt-4 text-[14px] leading-6 text-[#655b56]">
+        <p className="mt-4 text-[14px] leading-6 text-[#5c6470]">
           {node.description}
         </p>
 
@@ -974,7 +1285,7 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
             {node.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-[#171717]/8 bg-white/78 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#544c48]"
+                className="rounded-full border border-[#d6dce8] bg-[#f7f9fc] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5f6771]"
               >
                 {tag}
               </span>
@@ -983,15 +1294,15 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
         ) : null}
 
         {node.kind === "folder" ? (
-          <div className="mt-5 border-t border-[#171717]/8 pt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#998b84]">
+          <div className="mt-5 border-t border-[#dde2ea] pt-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#838a95]">
               Inside This Folder
             </p>
             <div className="mt-3 space-y-2">
               {getFinderChildren(node.id).slice(0, 4).map((childNode) => (
                 <div
                   key={childNode.id}
-                  className="rounded-[1rem] border border-[#efe4e2] bg-white px-3 py-2 text-sm text-[#4d4642]"
+                  className="rounded-[0.95rem] border border-[#dce1e8] bg-white px-3 py-2 text-sm text-[#4d5560]"
                 >
                   {childNode.label}
                 </div>
@@ -1002,7 +1313,7 @@ function FinderPreviewPane({ previewNode, currentNode, onOpenWindow }) {
           <button
             type="button"
             onClick={() => onOpenWindow(node.windowId)}
-            className="mt-5 flex w-full items-center justify-between rounded-[1rem] border border-[#eadfdd] bg-white px-4 py-3 text-sm font-semibold text-[#171717] transition-colors hover:bg-[#fff8fb]"
+            className="mt-5 flex w-full items-center justify-between rounded-[1rem] border border-[#d8dde6] bg-white px-4 py-3 text-sm font-semibold text-[#171717] transition-colors hover:bg-[#f7faff]"
           >
             Open {windowRegistry[node.windowId]?.title ?? "Item"}
             <ArrowUpRight className="h-4 w-4" />
@@ -1022,6 +1333,7 @@ function FinderWindowContent({
   onOpenFinderItem,
   onOpenWindow,
 }) {
+  const [finderView, setFinderView] = useState("list");
   const currentNodeId = finderPath[finderPath.length - 1];
   const currentNode = getFinderNode(currentNodeId);
   const currentChildren = getFinderChildren(currentNodeId);
@@ -1030,51 +1342,99 @@ function FinderWindowContent({
       ? getFinderNode(finderSelectionId)
       : null;
   const breadcrumbNodes = finderPath.map((nodeId) => getFinderNode(nodeId));
+  const breadcrumbLabel =
+    currentNode.id === "root" ? "Recents" : currentNode.label;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-12 items-center justify-between border-b border-[#171717]/7 bg-white/42 px-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigateFinder(finderPath[finderPath.length - 2] ?? "root")}
-            disabled={finderPath.length <= 1}
-            className={cn(
-              "inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
-              finderPath.length <= 1
-                ? "border-[#171717]/6 bg-white/35 text-[#b6aaa4]"
-                : "border-white/85 bg-white/76 text-[#524945] hover:bg-white",
-            )}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
+    <div className="flex h-full min-h-0 flex-col bg-[#f0f2f5]">
+      <div className="border-b border-[#d7dbe2] bg-[linear-gradient(180deg,rgba(249,250,252,0.98),rgba(241,243,246,0.94))]">
+        <div className="flex h-12 items-center justify-between px-4">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 rounded-[0.9rem] border border-[#d8dde5] bg-white/82 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.88)]">
+              <button
+                type="button"
+                onClick={() => onNavigateFinder(finderPath[finderPath.length - 2] ?? "root")}
+                disabled={finderPath.length <= 1}
+                className={cn(
+                  "inline-flex h-7 w-7 items-center justify-center rounded-[0.7rem] transition-colors",
+                  finderPath.length <= 1
+                    ? "text-[#b0b6bf]"
+                    : "text-[#4f5660] hover:bg-[#eef2f8]",
+                )}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled
+                className="inline-flex h-7 w-7 items-center justify-center rounded-[0.7rem] text-[#c2c7d0]"
+              >
+                <ArrowLeft className="h-4 w-4 rotate-180" />
+              </button>
+            </div>
 
-          <div className="flex items-center gap-1 text-sm font-semibold text-[#3a3330]">
+            {!compact ? (
+              <div className="flex items-center gap-1 rounded-[0.9rem] border border-[#d8dde5] bg-white/82 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.88)]">
+                {[
+                  { id: "list", label: "List" },
+                  { id: "grid", label: "Icons" },
+                ].map((view) => (
+                  <button
+                    key={view.id}
+                    type="button"
+                    onClick={() => setFinderView(view.id)}
+                    className={cn(
+                      "rounded-[0.7rem] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors",
+                      finderView === view.id
+                        ? "bg-[#e5eefc] text-[#215eb3]"
+                        : "text-[#6f7680] hover:bg-[#f2f5fa]",
+                    )}
+                  >
+                    {view.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="hidden min-w-0 items-center justify-center md:flex">
+            <div className="rounded-full bg-white/74 px-4 py-1.5 text-sm font-semibold tracking-[-0.01em] text-[#2b3036] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+              {breadcrumbLabel}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 rounded-[0.95rem] border border-[#d8dde5] bg-white/86 px-3 py-1.5 text-sm text-[#7b828b] shadow-[0_10px_24px_rgba(55,61,71,0.05)]">
+              <Search className="h-4 w-4" />
+              <span className="hidden sm:inline">Search</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border-t border-white/70 px-4 py-2">
+          <div className="min-w-0 flex flex-wrap items-center gap-1 text-[12px] font-semibold text-[#58606a]">
             {breadcrumbNodes.map((node, index) => (
               <div key={node.id} className="flex items-center gap-1">
-                {index > 0 ? <ChevronRight className="h-4 w-4 text-[#a2948d]" /> : null}
+                {index > 0 ? <ChevronRight className="h-3.5 w-3.5 text-[#98a1ad]" /> : null}
                 <button
                   type="button"
                   onClick={() => onNavigateFinder(node.id)}
                   className={cn(
-                    "rounded-full px-2 py-1 transition-colors",
+                    "rounded-full px-2.5 py-1 transition-colors",
                     index === breadcrumbNodes.length - 1
-                      ? "bg-white/76"
-                      : "text-[#766b66] hover:bg-white/54",
+                      ? "bg-white/90 text-[#1f2328] shadow-[0_6px_14px_rgba(55,61,71,0.05)]"
+                      : "hover:bg-white/62",
                   )}
                 >
-                  {node.label}
+                  {index === 0 ? "Home" : node.label}
                 </button>
               </div>
             ))}
           </div>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full border border-[#eadfdd] bg-white px-3 py-1.5 text-sm text-[#8d827d] shadow-[0_8px_18px_rgba(74,52,61,0.04)]">
-            <Search className="h-4 w-4" />
-            <span className="hidden sm:inline">Search portfolio</span>
-          </div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8a919b]">
+            {currentChildren.length} items
+          </p>
         </div>
       </div>
 
@@ -1083,12 +1443,12 @@ function FinderWindowContent({
           "min-h-0 flex-1",
           compact
             ? "flex flex-col overflow-auto"
-            : "grid grid-cols-[12.5rem_minmax(0,1fr)_17.5rem]",
+            : "grid grid-cols-[14rem_minmax(0,1fr)_19rem]",
         )}
       >
         <aside
           className={cn(
-            "border-r border-[#171717]/7 bg-[linear-gradient(180deg,#faf7f5_0%,#f6f1ef_100%)]",
+            "border-r border-[#d8dce4] bg-[linear-gradient(180deg,#f7f8fa_0%,#eceff4_100%)]",
             compact ? "border-r-0 border-b px-4 py-4" : "p-4",
           )}
         >
@@ -1112,8 +1472,8 @@ function FinderWindowContent({
                     className={cn(
                       "whitespace-nowrap rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em]",
                       active
-                        ? "border-white/85 bg-white/80 text-[#171717]"
-                        : "border-white/55 bg-white/45 text-[#6d625c]",
+                        ? "border-[#bcd2f6] bg-[#e6efff] text-[#245dad]"
+                        : "border-white/55 bg-white/56 text-[#67707a]",
                     )}
                   >
                     {item.label}
@@ -1125,7 +1485,7 @@ function FinderWindowContent({
             <div className="space-y-6">
               {finderSidebarGroups.map((group) => (
                 <div key={group.label}>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#998c86]">
+                  <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#89919b]">
                     {group.label}
                   </p>
                   <div className="mt-3 space-y-1.5">
@@ -1148,13 +1508,13 @@ function FinderWindowContent({
                             }
                           }}
                           className={cn(
-                            "flex w-full items-center gap-3 rounded-[0.95rem] px-3 py-2.5 text-left text-[15px] font-medium transition-colors",
+                            "flex w-full items-center gap-3 rounded-[0.9rem] px-3 py-2.5 text-left text-[14px] font-medium transition-colors",
                             active
-                              ? "bg-white text-[#171717] shadow-[0_10px_20px_rgba(110,78,92,0.06)]"
-                              : "text-[#675d58] hover:bg-white/72",
+                              ? "bg-[#dbe9ff] text-[#194f9c] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
+                              : "text-[#5f6872] hover:bg-white/72",
                           )}
                         >
-                          <Icon className="h-4 w-4 text-[#9d5475]" />
+                          <Icon className={cn("h-4 w-4", active ? "text-[#1e5bb0]" : "text-[#87909b]")} />
                           {item.label}
                         </button>
                       );
@@ -1166,32 +1526,62 @@ function FinderWindowContent({
           )}
         </aside>
 
-        <div className={cn("min-h-0 overflow-auto", compact ? "border-b border-[#171717]/7" : "")}>
-          <div className="flex items-center justify-between px-5 pt-5">
+        <div className={cn("min-h-0 overflow-hidden bg-[#fbfcfd]", compact ? "border-b border-[#d8dde4]" : "")}>
+          <div className="flex items-center justify-between border-b border-[#e0e4eb] px-5 py-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#998c86]">
-                {currentNode.id === "root" ? "Portfolio Home" : "Folder View"}
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8a919b]">
+                {currentNode.id === "root" ? "Recents" : "Finder View"}
               </p>
               <h2 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.04em] text-[#171717]">
-                {currentNode.id === "root" ? "Recent" : currentNode.label}
+                {breadcrumbLabel}
               </h2>
             </div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#938680]">
-              {currentChildren.length} items
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8a919b]">
+              Styled like Finder
             </p>
           </div>
 
-          <div className="grid content-start grid-cols-3 gap-x-3 gap-y-5 p-5 xl:grid-cols-4 2xl:grid-cols-5">
-            {currentChildren.map((node) => (
-              <FinderTile
-                key={node.id}
-                node={node}
-                selected={finderSelectionId === node.id}
-                onSelect={() => onSelectFinderItem(node.id)}
-                onOpen={() => onOpenFinderItem(node.id)}
-              />
-            ))}
-          </div>
+          {compact || finderView === "grid" ? (
+            <div className="min-h-0 overflow-auto">
+              <div className="grid content-start grid-cols-3 gap-x-3 gap-y-5 p-5 xl:grid-cols-4 2xl:grid-cols-5">
+                {currentChildren.map((node) => (
+                  <FinderTile
+                    key={node.id}
+                    node={node}
+                    selected={finderSelectionId === node.id}
+                    onSelect={() => onSelectFinderItem(node.id)}
+                    onOpen={() => onOpenFinderItem(node.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex h-full min-h-0 flex-col">
+              <div className="grid grid-cols-[minmax(0,1.35fr)_9rem_minmax(0,1fr)_5.5rem] gap-4 border-b border-[#e0e4eb] bg-[#f6f7f9] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8b929d]">
+                <span>Name</span>
+                <span>Kind</span>
+                <span>Details</span>
+                <span className="justify-self-end">Open</span>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-auto">
+                {currentChildren.map((node) => (
+                  <FinderListRow
+                    key={node.id}
+                    node={node}
+                    selected={finderSelectionId === node.id}
+                    onSelect={() => onSelectFinderItem(node.id)}
+                    onOpen={() => onOpenFinderItem(node.id)}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[#e0e4eb] bg-[#f6f7f9] px-4 py-2 text-[11px] text-[#7f8792]">
+                <span>{currentChildren.length} items</span>
+                <span>{breadcrumbNodes.map((node) => node.label).join(" / ")}</span>
+              </div>
+            </div>
+          )}
         </div>
 
         <FinderPreviewPane
@@ -1529,14 +1919,32 @@ function ContactWindowContent() {
 
 function TerminalWindowContent({ onOpenWindow }) {
   const [entries, setEntries] = useState([
-    "Nivedita Portfolio Terminal",
-    "Type `help` to explore the desktop.",
+    {
+      id: "terminal-boot-1",
+      type: "system",
+      lines: ["Nivedita Portfolio Terminal"],
+    },
+    {
+      id: "terminal-boot-2",
+      type: "soft",
+      lines: [
+        "Private interface. Curated answers.",
+        "Type `help`, say hello, or be interesting.",
+      ],
+    },
   ]);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(null);
+  const [flirtCount, setFlirtCount] = useState(0);
+  const [loveMode, setLoveMode] = useState(false);
+  const [clickHearts, setClickHearts] = useState([]);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
+  const shellRef = useRef(null);
+  const entryIdRef = useRef(0);
+  const heartIdRef = useRef(0);
+  const timeoutIdsRef = useRef([]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -1548,8 +1956,50 @@ function TerminalWindowContent({ onOpenWindow }) {
     inputRef.current?.focus();
   }, []);
 
+  useEffect(
+    () => () => {
+      timeoutIdsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+    },
+    [],
+  );
+
+  const makeEntry = (type, lines, extra = {}) => ({
+    id: `terminal-${entryIdRef.current++}`,
+    type,
+    lines: Array.isArray(lines) ? lines : [lines],
+    ...extra,
+  });
+
+  const spawnHeart = (x, y) => {
+    const heartId = `heart-${heartIdRef.current++}`;
+
+    setClickHearts((current) => [...current, { id: heartId, x, y }]);
+
+    const timeoutId = window.setTimeout(() => {
+      setClickHearts((current) => current.filter((heart) => heart.id !== heartId));
+    }, 820);
+
+    timeoutIdsRef.current.push(timeoutId);
+  };
+
+  const spawnHeartAtPointer = (event) => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    const rect = shell.getBoundingClientRect();
+    spawnHeart(event.clientX - rect.left, event.clientY - rect.top);
+  };
+
+  const spawnCenterHeart = () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    const rect = shell.getBoundingClientRect();
+    spawnHeart(rect.width * 0.78, 54);
+  };
+
   const openAlias = (value) => {
-    const normalized = value.trim().toLowerCase();
+    const normalized = normalizeTerminalInput(value);
     if (!normalized) return null;
 
     if (terminalAliasMap[normalized]) {
@@ -1564,142 +2014,344 @@ function TerminalWindowContent({ onOpenWindow }) {
   };
 
   const resolveCommand = (rawInput) => {
-    const trimmed = rawInput.trim();
-    if (!trimmed) return [];
+    const normalized = normalizeTerminalInput(rawInput);
+    const searchable = sanitizeTerminalInput(rawInput);
 
-    const [command, ...rest] = trimmed.split(/\s+/);
-    const arg = rest.join(" ").toLowerCase();
-    const normalizedCommand = command.toLowerCase();
+    if (!normalized) {
+      return { entries: [] };
+    }
+
+    const [command, ...rest] = normalized.split(/\s+/);
+    const arg = rest.join(" ").trim();
+    const normalizedCommand = sanitizeTerminalInput(command);
 
     if (normalizedCommand === "clear") {
-      setEntries([]);
-      return null;
+      return { clear: true };
+    }
+
+    if (searchable === "love-mode" || searchable === "love mode") {
+      if (loveMode) {
+        return {
+          entries: [makeEntry("soft", pickRandom(terminalLoveModeActiveResponses))],
+        };
+      }
+
+      setLoveMode(true);
+      window.requestAnimationFrame(spawnCenterHeart);
+      return {
+        entries: [
+          makeEntry("response", [
+            pickRandom(terminalLoveModeResponses),
+            "tiny hearts are now part of the interface.",
+          ]),
+        ],
+      };
+    }
+
+    if (
+      searchable === "normal-mode" ||
+      searchable === "normal mode" ||
+      searchable === "love-mode off" ||
+      searchable === "love mode off"
+    ) {
+      if (!loveMode) {
+        return { entries: [makeEntry("soft", "already in standard mode.")] };
+      }
+
+      setLoveMode(false);
+      return {
+        entries: [makeEntry("response", pickRandom(terminalLoveModeOffResponses))],
+      };
+    }
+
+    if (isHelpInput(searchable)) {
+      return {
+        entries: [
+          makeEntry("response", [
+            pickRandom(terminalHelpResponses),
+            "Try `open projects`, `open photos`, `cat bio.txt`, or `easter_eggs`.",
+            "Some commands are hidden on purpose.",
+          ]),
+        ],
+      };
+    }
+
+    if (isGreetingInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalGreetingResponses))],
+      };
+    }
+
+    if (isIdentityInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalIdentityResponses))],
+      };
+    }
+
+    if (isFlirtInput(searchable)) {
+      const nextFlirtCount = flirtCount + 1;
+      const flirtTier = Math.min(nextFlirtCount, 4);
+      setFlirtCount(nextFlirtCount);
+
+      return {
+        entries: [
+          makeEntry(
+            "response",
+            pickRandom(terminalFlirtResponsesByTier[flirtTier]),
+          ),
+        ],
+      };
+    }
+
+    if (isVQuestionInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalVQuestionResponses))],
+      };
+    }
+
+    if (searchable === "v") {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalVResponses))],
+      };
+    }
+
+    if (isExitInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalExitResponses))],
+      };
+    }
+
+    if (isSudoInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalSudoResponses))],
+      };
+    }
+
+    if (isDogInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalDogResponses))],
+      };
+    }
+
+    if (isImpressInput(searchable)) {
+      return {
+        entries: [makeEntry("response", pickRandom(terminalImpressResponses))],
+      };
     }
 
     if (normalizedCommand === "help") {
-      return [
-        "Available commands:",
-        "help",
-        "ls",
-        "whoami",
-        "open <item>",
-        "cat <file>",
-        "about, projects, skills, leadership, contact",
-        "mail, email, cv, photos, finder, playground, trash",
-        "clear",
-        "easter_eggs",
-      ];
+      return {
+        entries: [makeEntry("response", pickRandom(terminalHelpResponses))],
+      };
     }
 
     if (normalizedCommand === "ls") {
       if (arg === "trash") {
-        return ["Trash:", ...trashFiles.map((file) => `- ${file.label}`)];
+        return {
+          entries: [
+            makeEntry("response", ["Trash:", ...trashFiles.map((file) => `- ${file.label}`)]),
+          ],
+        };
       }
 
       if (arg === "photos") {
-        return ["Photos:", ...photoLibrary.map((photo) => `- ${photo.title}`)];
+        return {
+          entries: [
+            makeEntry("response", [
+              "Photos:",
+              ...photoLibrary.map((photo) => `- ${photo.title}`),
+            ]),
+          ],
+        };
       }
 
       if (arg === "about") {
-        return ["About Me:", "- bio.txt", "- values.md", "- focus.txt"];
+        return {
+          entries: [
+            makeEntry("response", ["About Me:", "- bio.txt", "- values.md", "- focus.txt"]),
+          ],
+        };
       }
 
-      return [
-        "Desktop:",
-        "- About Me",
-        "- Projects",
-        "- Skills",
-        "- Leadership",
-        "- Contact",
-        "- photos.library",
-        "- cv.pdf",
-        "- Playground",
-        "- Trash",
-      ];
+      return {
+        entries: [
+          makeEntry("response", [
+            "Desktop:",
+            "- About Me",
+            "- Projects",
+            "- Skills",
+            "- Leadership",
+            "- Contact",
+            "- photos.library",
+            "- cv.pdf",
+            "- Playground",
+            "- Trash",
+          ]),
+        ],
+      };
     }
 
     if (normalizedCommand === "whoami") {
-      return [
-        "nivedita",
-        "incoming computer science student",
-        "visual thinker",
-        "systems-minded builder",
-      ];
+      return {
+        entries: [
+          makeEntry("response", [
+            "nivedita",
+            "incoming computer science student",
+            "visual thinker",
+            "systems-minded builder",
+          ]),
+        ],
+      };
     }
 
     if (normalizedCommand === "cat") {
       if (!arg) {
-        return ["Usage: cat <file>"];
+        return { entries: [makeEntry("soft", "usage: cat <file>")] };
       }
 
       const protectedTrashFile = trashFiles.find(
         (file) => file.label.toLowerCase() === arg,
       );
       if (protectedTrashFile) {
-        return [protectedTrashFile.message];
+        return { entries: [makeEntry("response", protectedTrashFile.message)] };
       }
 
       const fileContent = terminalFileContents[arg];
       if (fileContent) {
-        return fileContent;
+        return { entries: [makeEntry("response", fileContent)] };
       }
 
-      return [`No readable file named ${arg}`];
+      return {
+        entries: [makeEntry("soft", `No readable file named ${arg}`)],
+      };
     }
 
     if (normalizedCommand === "open") {
+      if (!arg) {
+        return { entries: [makeEntry("soft", "usage: open <item>")] };
+      }
+
       const protectedTrashFile = trashFiles.find(
         (file) => file.label.toLowerCase() === arg,
       );
       if (protectedTrashFile) {
-        return [protectedTrashFile.message];
+        return { entries: [makeEntry("response", protectedTrashFile.message)] };
       }
 
       const target = openAlias(arg);
       if (target) {
         onOpenWindow(target);
-        return [`Opening ${arg}...`];
+        return { entries: [makeEntry("response", `opening ${arg}...`)] };
       }
-      return [`Unknown item: ${arg}`];
+
+      return { entries: [makeEntry("soft", `unknown item: ${arg}`)] };
     }
 
     if (normalizedCommand === "easter_eggs") {
-      return [
-        "Hints:",
-        "- try `open photos`",
-        "- try `ls trash`",
-        "- try `open playground`",
-        "- try `cat terminal-guide.txt`",
-      ];
+      return {
+        entries: [
+          makeEntry("response", [
+            "Try these:",
+            "- `who is v`",
+            "- `impress me`",
+            "- `dog`",
+            "- `cat terminal-guide.txt`",
+          ]),
+        ],
+      };
     }
 
-    const directTarget = openAlias(normalizedCommand);
+    const directTarget = openAlias(normalized);
     if (directTarget) {
       onOpenWindow(directTarget);
-      return [`Opening ${normalizedCommand}...`];
+      return {
+        entries: [makeEntry("response", `opening ${normalized}...`)],
+      };
     }
 
-    return [`Command not found: ${normalizedCommand}`];
+    return {
+      entries: [makeEntry("soft", pickRandom(terminalFallbackResponses))],
+    };
   };
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col bg-[#111015] font-mono text-sm text-[#dde7df]"
+      ref={shellRef}
+      className={cn(
+        "relative flex h-full min-h-0 flex-col overflow-hidden font-mono text-sm",
+        loveMode
+          ? "bg-[radial-gradient(circle_at_top,#412438_0%,#1a131a_44%,#0f0d12_100%)] text-[#fff7fb]"
+          : "bg-[radial-gradient(circle_at_top,#221a23_0%,#151217_42%,#0f0d12_100%)] text-[#f3ebf0]",
+      )}
       onMouseDown={() => inputRef.current?.focus()}
+      onClick={spawnHeartAtPointer}
     >
-      <div className="border-b border-white/5 px-5 py-3 text-[11px] uppercase tracking-[0.26em] text-[#7ea58f]">
-        session ready
+      <AnimatePresence>
+        {clickHearts.map((heart) => (
+          <motion.span
+            key={heart.id}
+            initial={{ opacity: 0, scale: 0.45, y: 2 }}
+            animate={{ opacity: 1, scale: 1, y: -10 }}
+            exit={{ opacity: 0, scale: 0.65, y: -24 }}
+            transition={{ duration: 0.72, ease: transitionEase }}
+            className={cn(
+              "pointer-events-none absolute z-20 select-none text-[11px]",
+              loveMode ? "text-[#ffbad0]" : "text-[#f0a5bf]",
+            )}
+            style={{ left: heart.x, top: heart.y }}
+          >
+            ♥
+          </motion.span>
+        ))}
+      </AnimatePresence>
+
+      <div className="border-b border-white/8 px-5 py-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#d6a7bc]">
+              portfolio terminal
+            </p>
+            <p className="mt-1 text-xs text-[#9e9098]">
+              Stylish, selective, and lightly opinionated.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div ref={scrollRef} className="flex-1 overflow-auto px-5 py-4">
-        <div className="space-y-2">
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-auto px-5 py-4 [scrollbar-color:rgba(255,255,255,0.14)_transparent]"
+      >
+        <div className="space-y-3">
           {entries.map((entry, index) => (
-            <p key={`${entry}-${index}`} className="leading-6">
-              {entry}
-            </p>
+            <div key={entry.id ?? `${index}`} className="space-y-1">
+              {entry.type === "command" ? (
+                <div className="flex items-start gap-3 leading-6">
+                  <span className="font-semibold text-[#f2a7c1]">
+                    {terminalPromptLabel}
+                  </span>
+                  <span className="text-[#fff7fb]">{entry.command}</span>
+                </div>
+              ) : (
+                entry.lines.map((line, lineIndex) => (
+                  <p
+                    key={`${entry.id}-${lineIndex}`}
+                    className={cn(
+                      "leading-6",
+                      entry.type === "system" && "font-semibold tracking-[0.02em] text-[#fff8fb]",
+                      entry.type === "soft" && "text-[#baaab2]",
+                      entry.type === "response" && "text-[#efe4ea]",
+                    )}
+                  >
+                    {line}
+                  </p>
+                ))
+              )}
+            </div>
           ))}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[#7ef0b1]">nivedita@portfolio:~$</span>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/6 pt-4">
+            <span className="font-semibold text-[#f2a7c1]">{terminalPromptLabel}</span>
             <input
               ref={inputRef}
               value={input}
@@ -1709,11 +2361,22 @@ function TerminalWindowContent({ onOpenWindow }) {
                   const currentInput = input.trim();
                   if (!currentInput) return;
 
-                  setEntries((current) => [
-                    ...current,
-                    `$ ${currentInput}`,
-                    ...(resolveCommand(currentInput) ?? []),
-                  ]);
+                  const result = resolveCommand(currentInput);
+
+                  if (result?.clear) {
+                    setEntries([]);
+                  } else {
+                    setEntries((current) => [
+                      ...current,
+                      {
+                        id: `terminal-command-${entryIdRef.current++}`,
+                        type: "command",
+                        command: currentInput,
+                      },
+                      ...(result?.entries ?? []),
+                    ]);
+                  }
+
                   setHistory((current) => [currentInput, ...current]);
                   setHistoryIndex(null);
                   setInput("");
@@ -1742,13 +2405,13 @@ function TerminalWindowContent({ onOpenWindow }) {
                   setInput(history[nextIndex]);
                 }
               }}
-              className="min-w-[14rem] flex-1 bg-transparent outline-none"
+              className="min-w-[14rem] flex-1 bg-transparent text-[#fff7fb] outline-none placeholder:text-[#8f8289]"
               spellCheck="false"
               autoCapitalize="off"
               autoComplete="off"
-              placeholder="type a command"
+              placeholder={loveMode ? "type delicately" : "type a command"}
             />
-            <span className="inline-block h-4 w-2 animate-pulse rounded-sm bg-[#dce6df]" />
+            <span className="inline-block h-4 w-2 animate-pulse rounded-sm bg-[#f3d5e1]" />
           </div>
         </div>
       </div>
@@ -2386,7 +3049,95 @@ function DesktopShortcut({
   );
 }
 
+const createSignatureFragments = (
+  text,
+  { spreadX, spreadY, rotateBase, scaleBase, delayStep },
+) => {
+  const characters = Array.from(text);
+  const center = (characters.length - 1) / 2;
+
+  return characters.map((character, index) => {
+    const distanceFromCenter = index - center;
+    const direction =
+      distanceFromCenter === 0 ? (index % 2 === 0 ? 1 : -1) : Math.sign(distanceFromCenter);
+    const normalizedDistance = Math.abs(distanceFromCenter) / Math.max(center, 1);
+    const wave = Math.sin(((index + 1) / (characters.length + 1)) * Math.PI);
+    const isSpace = character === " ";
+
+    return {
+      key: `${text}-${index}`,
+      value: isSpace ? "\u00A0" : character,
+      scatterX: isSpace
+        ? 0
+        : direction * (spreadX * (0.65 + normalizedDistance * 0.95)),
+      scatterY: isSpace
+        ? 0
+        : (index % 2 === 0 ? -1 : 1) * (spreadY * (0.7 + wave * 0.7)),
+      rotate: isSpace
+        ? 0
+        : direction * (rotateBase * (0.8 + normalizedDistance * 0.9)),
+      scale: isSpace ? 1 : scaleBase + wave * 0.03,
+      delay: index * delayStep,
+    };
+  });
+};
+
 function DesktopSignature({ muted = false }) {
+  const prefersReducedMotion = useReducedMotion();
+  const [titleHovered, setTitleHovered] = useState(false);
+  const hoverOffsetX = useSpring(0, { stiffness: 210, damping: 24, mass: 0.5 });
+  const hoverOffsetY = useSpring(0, { stiffness: 210, damping: 24, mass: 0.5 });
+  const highlightShiftX = useTransform(hoverOffsetX, (value) => value * 1.8);
+  const highlightShiftY = useTransform(hoverOffsetY, (value) => value * 1.45);
+  const nameShiftX = useTransform(hoverOffsetX, (value) => value * 0.5);
+  const nameShiftY = useTransform(hoverOffsetY, (value) => value * 0.36);
+  const nameRotate = useTransform(hoverOffsetX, (value) => value * 0.12);
+  const portfolioShiftX = useTransform(hoverOffsetX, (value) => value * 0.72);
+  const portfolioShiftY = useTransform(hoverOffsetY, (value) => value * 0.5);
+  const portfolioRotate = useTransform(hoverOffsetX, (value) => value * 0.16);
+  const nameFragments = useMemo(
+    () =>
+      createSignatureFragments("Nivedita Gulia's", {
+        spreadX: 18,
+        spreadY: 10,
+        rotateBase: 6,
+        scaleBase: 1.05,
+        delayStep: 0.015,
+      }),
+    [],
+  );
+  const portfolioFragments = useMemo(
+    () =>
+      createSignatureFragments("Portfolio", {
+        spreadX: 28,
+        spreadY: 16,
+        rotateBase: 8.5,
+        scaleBase: 1.075,
+        delayStep: 0.02,
+      }),
+    [],
+  );
+  const burstActive = titleHovered && !prefersReducedMotion && !muted;
+
+  const handleTitleMove = (event) => {
+    if (prefersReducedMotion || muted) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const normalizedX = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+    const normalizedY = ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+
+    hoverOffsetX.set(normalizedX * 18);
+    hoverOffsetY.set(normalizedY * 14);
+  };
+
+  const resetTitleMotion = () => {
+    setTitleHovered(false);
+    hoverOffsetX.set(0);
+    hoverOffsetY.set(0);
+  };
+
   return (
     <motion.div
       initial={false}
@@ -2399,68 +3150,209 @@ function DesktopSignature({ muted = false }) {
       className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
     >
       <div className="relative -mt-6 flex w-full max-w-[82rem] flex-col items-center px-10 text-center">
-        <div className="absolute inset-x-[4%] top-[2%] h-[82%] rounded-[4rem] bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.74)_0%,rgba(255,246,250,0.44)_34%,rgba(246,226,236,0.18)_56%,transparent_76%)] blur-3xl" />
-        <div className="absolute left-1/2 top-[48%] h-44 w-[34rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(235,141,182,0.22)_0%,rgba(235,141,182,0.08)_42%,transparent_74%)] blur-3xl" />
-
-        <motion.h1
-          initial={{ opacity: 0, y: 26, filter: "blur(10px)" }}
+        <motion.div
+          className="absolute inset-x-[4%] top-[2%] h-[82%] rounded-[4rem] bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.72)_0%,rgba(255,246,250,0.32)_34%,rgba(246,226,236,0.12)_56%,transparent_76%)] blur-3xl"
           animate={{
-            opacity: muted ? 0.74 : 1,
-            y: muted ? 2 : [0, -3, 0],
-            filter: muted ? "blur(0px)" : "blur(0px)",
+            opacity: muted ? 0.14 : titleHovered ? 0.42 : 0.22,
+            scale: muted ? 0.97 : titleHovered ? 1.08 : 1,
           }}
-          transition={{
-            opacity: { duration: 0.55, ease: transitionEase },
-            y: muted
-              ? { duration: 0.32, ease: transitionEase }
-              : {
-                  duration: 6.2,
-                  repeat: Infinity,
-                  repeatType: "mirror",
-                  ease: "easeInOut",
-                },
-            filter: { duration: 0.55, ease: transitionEase },
-          }}
-          className="font-wallpaper relative z-10 text-[clamp(4.8rem,9vw,8.6rem)] leading-[0.92] tracking-[-0.075em]"
-          style={{
-            textShadow:
-              "0 1px 0 rgba(255,255,255,0.85), 0 8px 18px rgba(255,255,255,0.18), 0 18px 34px rgba(206,176,191,0.18)",
-            color: muted ? "rgba(139,113,124,0.58)" : "#7f6573",
-          }}
-        >
-          Nivedita Gulia&apos;s
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 22, scale: 0.98, filter: "blur(8px)" }}
+          transition={{ duration: 0.35, ease: transitionEase }}
+          style={prefersReducedMotion || muted ? undefined : { x: highlightShiftX, y: highlightShiftY }}
+        />
+        <motion.div
+          className="absolute left-1/2 top-[48%] h-44 w-[34rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,146,184,0.24)_0%,rgba(255,146,184,0.1)_42%,transparent_74%)] blur-3xl"
           animate={{
-            opacity: muted ? 0.74 : 1,
-            y: muted ? 1 : [0, 4, 0],
-            scale: muted ? 0.995 : 1,
-            filter: "blur(0px)",
+            opacity: muted ? 0.12 : titleHovered ? 0.4 : 0.18,
+            scale: muted ? 0.96 : titleHovered ? 1.05 : 1,
           }}
-          transition={{
-            opacity: { duration: 0.68, delay: 0.08, ease: transitionEase },
-            scale: { duration: 0.52, delay: 0.08, ease: transitionEase },
-            filter: { duration: 0.68, delay: 0.08, ease: transitionEase },
-            y: muted
-              ? { duration: 0.32, ease: transitionEase }
+          transition={{ duration: 0.35, ease: transitionEase }}
+          style={prefersReducedMotion || muted ? undefined : { x: highlightShiftX, y: highlightShiftY }}
+        />
+
+        <motion.div
+          className={cn(
+            "pointer-events-auto relative z-10 flex flex-col items-center",
+            muted && "pointer-events-none",
+          )}
+          onHoverStart={() => {
+            if (!prefersReducedMotion && !muted) {
+              setTitleHovered(true);
+            }
+          }}
+          onHoverEnd={resetTitleMotion}
+          onMouseMove={handleTitleMove}
+          style={
+            prefersReducedMotion || muted
+              ? undefined
               : {
-                  duration: 7.4,
-                  repeat: Infinity,
-                  repeatType: "mirror",
-                  ease: "easeInOut",
-                },
-          }}
-          className="relative z-10 -mt-3 font-wallpaper text-[clamp(6.4rem,14vw,12rem)] leading-[0.86] tracking-[-0.09em]"
-          style={{
-            textShadow:
-              "0 1px 0 rgba(255,255,255,0.58), 0 16px 32px rgba(222,120,166,0.28), 0 28px 48px rgba(222,120,166,0.16)",
-            color: muted ? "#d9a4be" : "#d35b92",
-          }}
+                  transformPerspective: 1200,
+                }
+          }
         >
-          Portfolio
-        </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 26, filter: "blur(10px)" }}
+            animate={{
+              opacity: muted ? 0.74 : 1,
+              y: muted ? 2 : [0, -3, 0],
+              filter: muted ? "blur(0px)" : "blur(0px)",
+            }}
+            transition={{
+              opacity: { duration: 0.55, ease: transitionEase },
+              y: muted
+                ? { duration: 0.32, ease: transitionEase }
+                : {
+                    duration: 6.2,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                    ease: "easeInOut",
+                  },
+              filter: { duration: 0.55, ease: transitionEase },
+            }}
+            className="font-wallpaper text-[clamp(4.8rem,9vw,8.6rem)] leading-[0.92] tracking-[-0.075em]"
+            style={{
+              textShadow:
+                "0 1px 0 rgba(255,255,255,0.82), 0 12px 28px rgba(255,255,255,0.24), 0 24px 44px rgba(201,171,184,0.2)",
+              color: muted ? "rgba(139,113,124,0.58)" : "#745764",
+            }}
+          >
+            <motion.span
+              className="inline-flex will-change-transform"
+              style={
+                prefersReducedMotion || muted
+                  ? undefined
+                  : {
+                      x: nameShiftX,
+                      y: nameShiftY,
+                      rotate: nameRotate,
+                    }
+              }
+            >
+              {nameFragments.map((fragment) => (
+                <motion.span
+                  key={fragment.key}
+                  className="inline-block will-change-transform"
+                  animate={
+                    burstActive
+                      ? {
+                          x: [0, fragment.scatterX, 0],
+                          y: [0, fragment.scatterY, 0],
+                          rotate: [0, fragment.rotate, 0],
+                          scale: [1, fragment.scale, 1],
+                          filter: ["blur(0px)", "blur(0.8px)", "blur(0px)"],
+                        }
+                      : {
+                          x: 0,
+                          y: 0,
+                          rotate: 0,
+                          scale: 1,
+                          filter: "blur(0px)",
+                        }
+                  }
+                  transition={
+                    burstActive
+                      ? {
+                          duration: 0.82,
+                          delay: fragment.delay,
+                          ease: transitionEase,
+                          times: [0, 0.4, 1],
+                        }
+                      : {
+                          type: "spring",
+                          stiffness: 270,
+                          damping: 24,
+                          mass: 0.7,
+                        }
+                  }
+                >
+                  {fragment.value}
+                </motion.span>
+              ))}
+            </motion.span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 22, scale: 0.98, filter: "blur(8px)" }}
+            animate={{
+              opacity: muted ? 0.74 : 1,
+              y: muted ? 1 : [0, 4, 0],
+              scale: muted ? 0.995 : 1,
+              filter: "blur(0px)",
+            }}
+            transition={{
+              opacity: { duration: 0.68, delay: 0.08, ease: transitionEase },
+              scale: { duration: 0.52, delay: 0.08, ease: transitionEase },
+              filter: { duration: 0.68, delay: 0.08, ease: transitionEase },
+              y: muted
+                ? { duration: 0.32, ease: transitionEase }
+                : {
+                    duration: 7.4,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                    ease: "easeInOut",
+                  },
+            }}
+            className="-mt-3 font-wallpaper text-[clamp(6.4rem,14vw,12rem)] leading-[0.86] tracking-[-0.09em]"
+            style={{
+              textShadow:
+                "0 1px 0 rgba(255,255,255,0.68), 0 16px 36px rgba(214,99,148,0.22), 0 28px 56px rgba(214,99,148,0.12)",
+              color: muted ? "#d9a4be" : "#c8467f",
+            }}
+          >
+            <motion.span
+              className="inline-flex will-change-transform"
+              style={
+                prefersReducedMotion || muted
+                  ? undefined
+                  : {
+                      x: portfolioShiftX,
+                      y: portfolioShiftY,
+                      rotate: portfolioRotate,
+                    }
+              }
+            >
+              {portfolioFragments.map((fragment) => (
+                <motion.span
+                  key={fragment.key}
+                  className="inline-block will-change-transform"
+                  animate={
+                    burstActive
+                      ? {
+                          x: [0, fragment.scatterX, 0],
+                          y: [0, fragment.scatterY, 0],
+                          rotate: [0, fragment.rotate, 0],
+                          scale: [1, fragment.scale, 1],
+                          filter: ["blur(0px)", "blur(1px)", "blur(0px)"],
+                        }
+                      : {
+                          x: 0,
+                          y: 0,
+                          rotate: 0,
+                          scale: 1,
+                          filter: "blur(0px)",
+                        }
+                  }
+                  transition={
+                    burstActive
+                      ? {
+                          duration: 0.88,
+                          delay: fragment.delay,
+                          ease: transitionEase,
+                          times: [0, 0.38, 1],
+                        }
+                      : {
+                          type: "spring",
+                          stiffness: 260,
+                          damping: 24,
+                          mass: 0.72,
+                        }
+                  }
+                >
+                  {fragment.value}
+                </motion.span>
+              ))}
+            </motion.span>
+          </motion.p>
+        </motion.div>
       </div>
     </motion.div>
   );
@@ -2498,13 +3390,20 @@ function DesktopScene({
 
   return (
     <div className="relative hidden h-screen overflow-hidden lg:block">
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,#fbf8f6_0%,#f5eff4_42%,#f1eef8_72%,#fbf7f4_100%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,0.82),transparent_20%),radial-gradient(circle_at_84%_16%,rgba(255,221,234,0.38),transparent_22%),radial-gradient(circle_at_72%_74%,rgba(220,226,255,0.34),transparent_24%),radial-gradient(circle_at_20%_82%,rgba(255,246,250,0.34),transparent_22%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-70 bg-[linear-gradient(115deg,transparent_0%,rgba(255,255,255,0.22)_18%,transparent_34%),linear-gradient(200deg,transparent_18%,rgba(255,255,255,0.14)_40%,transparent_60%)]" />
+      <div
+        className="pointer-events-none absolute inset-0 bg-[#fff9fb]"
+        style={{
+          backgroundImage: `url(${chatGptWallpaper})`,
+          backgroundRepeat: "no-repeat",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))]" />
+      <div className="pointer-events-none absolute inset-0 opacity-18 bg-[linear-gradient(115deg,transparent_0%,rgba(255,255,255,0.06)_18%,transparent_34%),linear-gradient(200deg,transparent_18%,rgba(255,255,255,0.05)_40%,transparent_60%)]" />
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-20 top-[18%] h-[24rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.5)_0%,transparent_70%)] blur-3xl" />
-        <div className="absolute right-[10%] top-[14%] h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(255,214,232,0.44)_0%,transparent_70%)] blur-3xl" />
-        <div className="absolute bottom-[14%] left-[26%] h-[18rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(220,230,255,0.34)_0%,transparent_74%)] blur-3xl" />
+        <div className="absolute left-[16%] top-[14%] h-[20rem] w-[20rem] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.16)_0%,transparent_72%)] blur-3xl" />
+        <div className="absolute right-[14%] bottom-[18%] h-[18rem] w-[18rem] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.12)_0%,transparent_72%)] blur-3xl" />
       </div>
 
       <MenuBar focusedWindowId={focusedWindowId} now={now} onOpenWindow={onOpenWindow} />
@@ -2625,9 +3524,17 @@ function MobileScene({
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-black lg:hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,#f7f1f8_0%,#ebe4f7_32%,#dee6fb_68%,#f7e9ef_100%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_18%,rgba(255,255,255,0.76),transparent_18%),radial-gradient(circle_at_84%_14%,rgba(255,213,232,0.46),transparent_24%),radial-gradient(circle_at_50%_86%,rgba(209,222,255,0.42),transparent_28%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-80 bg-[linear-gradient(120deg,transparent_15%,rgba(255,255,255,0.28)_34%,transparent_50%),linear-gradient(200deg,transparent_18%,rgba(255,255,255,0.16)_38%,transparent_60%)]" />
+      <div
+        className="pointer-events-none absolute inset-0 bg-[#fff9fb]"
+        style={{
+          backgroundImage: `url(${chatGptWallpaper})`,
+          backgroundRepeat: "no-repeat",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))]" />
+      <div className="pointer-events-none absolute inset-0 opacity-18 bg-[linear-gradient(120deg,transparent_15%,rgba(255,255,255,0.08)_34%,transparent_50%),linear-gradient(200deg,transparent_18%,rgba(255,255,255,0.05)_38%,transparent_60%)]" />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col px-4 pb-6 pt-3">
         <div className="flex items-center justify-between px-2 text-[15px] font-semibold text-[#1f1b2f]">

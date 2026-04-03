@@ -1,0 +1,71 @@
+<svg width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="420" height="420" fill="#FFF7F8"/>
+
+  <g opacity="0.98">
+    <rect width="60" height="60" fill="#FFA4AF"/>
+    <rect x="120" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="240" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="360" width="60" height="60" fill="#FFA4AF"/>
+
+    <rect y="120" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="120" y="120" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="240" y="120" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="360" y="120" width="60" height="60" fill="#FFA4AF"/>
+
+    <rect y="240" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="120" y="240" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="240" y="240" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="360" y="240" width="60" height="60" fill="#FFA4AF"/>
+
+    <rect y="360" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="120" y="360" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="240" y="360" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="360" y="360" width="60" height="60" fill="#FFA4AF"/>
+
+    <rect x="60" y="60" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="180" y="60" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="300" y="60" width="60" height="60" fill="#FFA4AF"/>
+
+    <rect x="60" y="180" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="180" y="180" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="300" y="180" width="60" height="60" fill="#FFA4AF"/>
+
+    <rect x="60" y="300" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="180" y="300" width="60" height="60" fill="#FFA4AF"/>
+    <rect x="300" y="300" width="60" height="60" fill="#FFA4AF"/>
+  </g>
+
+  <g opacity="0.52">
+    <rect x="60" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="180" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="300" width="60" height="60" fill="#FFD0D7"/>
+
+    <rect y="60" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="120" y="60" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="240" y="60" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="360" y="60" width="60" height="60" fill="#FFD0D7"/>
+
+    <rect x="60" y="120" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="180" y="120" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="300" y="120" width="60" height="60" fill="#FFD0D7"/>
+
+    <rect y="180" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="120" y="180" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="240" y="180" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="360" y="180" width="60" height="60" fill="#FFD0D7"/>
+
+    <rect x="60" y="240" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="180" y="240" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="300" y="240" width="60" height="60" fill="#FFD0D7"/>
+
+    <rect y="300" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="120" y="300" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="240" y="300" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="360" y="300" width="60" height="60" fill="#FFD0D7"/>
+
+    <rect x="60" y="360" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="180" y="360" width="60" height="60" fill="#FFD0D7"/>
+    <rect x="300" y="360" width="60" height="60" fill="#FFD0D7"/>
+  </g>
+
+</svg>
